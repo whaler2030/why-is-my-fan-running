@@ -2,7 +2,10 @@
 set -euo pipefail
 FAN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FAN_CONFIG="${1:-release}"
-case "$FAN_CONFIG" in debug|release) ;; *) echo 'Usage: build-app.sh [debug|release]' >&2; exit 2;; esac
+FAN_TARGET="${2:-native}"
+FAN_SIGN_IDENTITY="${FAN_SIGN_IDENTITY:--}"
+case "$FAN_CONFIG" in debug|release) ;; *) echo 'Usage: build-app.sh [debug|release] [native|universal]' >&2; exit 2;; esac
+case "$FAN_TARGET" in native|universal) ;; *) echo 'Target must be native or universal' >&2; exit 2;; esac
 cd "$FAN_ROOT"
 for FAN_SKIN in cream silver pixel felt; do
   FAN_ASSET_DIR="$FAN_ROOT/Assets"
@@ -14,12 +17,26 @@ for FAN_SKIN in cream silver pixel felt; do
     fi
   done
 done
-swift build -c "$FAN_CONFIG" --product FanCompanion
+if [[ "$FAN_TARGET" == universal ]]; then
+  FAN_SDK="$(xcrun --sdk macosx --show-sdk-path)"
+  for FAN_ARCH in x86_64 arm64; do
+    swift build -c "$FAN_CONFIG" --product FanCompanion --triple "$FAN_ARCH-apple-macosx13.0" --sdk "$FAN_SDK"
+  done
+  FAN_INTEL_BIN="$(swift build -c "$FAN_CONFIG" --triple x86_64-apple-macosx13.0 --sdk "$FAN_SDK" --show-bin-path)"
+  FAN_ARM_BIN="$(swift build -c "$FAN_CONFIG" --triple arm64-apple-macosx13.0 --sdk "$FAN_SDK" --show-bin-path)"
+  mkdir -p "$FAN_ROOT/build/universal-bin"
+  lipo -create "$FAN_INTEL_BIN/FanCompanion" "$FAN_ARM_BIN/FanCompanion" -output "$FAN_ROOT/build/universal-bin/FanCompanion"
+  FAN_EXECUTABLE="$FAN_ROOT/build/universal-bin/FanCompanion"
+else
+  swift build -c "$FAN_CONFIG" --product FanCompanion
+  FAN_NATIVE_BIN="$(swift build -c "$FAN_CONFIG" --show-bin-path)"
+  FAN_EXECUTABLE="$FAN_NATIVE_BIN/FanCompanion"
+fi
 swift build -c "$FAN_CONFIG" --product FanMetricsProbe
 FAN_BIN_DIR="$(swift build -c "$FAN_CONFIG" --show-bin-path)"
 FAN_APP="$FAN_ROOT/build/奶油风扇精灵.app"
 mkdir -p "$FAN_APP/Contents/MacOS" "$FAN_APP/Contents/Resources/Assets"
-install -m 755 "$FAN_BIN_DIR/FanCompanion" "$FAN_APP/Contents/MacOS/FanCompanion"
+install -m 755 "$FAN_EXECUTABLE" "$FAN_APP/Contents/MacOS/FanCompanion"
 cp -R "$FAN_ROOT/Assets/." "$FAN_APP/Contents/Resources/Assets/"
 cat > "$FAN_APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -37,7 +54,7 @@ cat > "$FAN_APP/Contents/Info.plist" <<'PLIST'
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSSupportsAutomaticTermination</key><false/>
-  <key>NSHumanReadableCopyright</key><string>Local prototype · 2026</string>
+  <key>NSHumanReadableCopyright</key><string>Fan Companion contributors · 2026</string>
 </dict></plist>
 PLIST
 FAN_ICONSET="$FAN_ROOT/build/AppIcon.iconset"
@@ -49,6 +66,13 @@ for FAN_SIZE in 16 32 128 256 512; do
 done
 iconutil -c icns "$FAN_ICONSET" -o "$FAN_APP/Contents/Resources/AppIcon.icns"
 plutil -lint "$FAN_APP/Contents/Info.plist"
-codesign --force --sign - "$FAN_APP"
+if [[ "$FAN_SIGN_IDENTITY" == - ]]; then
+  codesign --force --sign - "$FAN_APP"
+else
+  codesign --force --options runtime --timestamp --sign "$FAN_SIGN_IDENTITY" "$FAN_APP"
+fi
 codesign --verify --strict "$FAN_APP"
+if [[ "$FAN_TARGET" == universal ]]; then
+  lipo "$FAN_APP/Contents/MacOS/FanCompanion" -verify_arch x86_64 arm64
+fi
 printf '\nBuilt: %s\nProbe: %s/FanMetricsProbe\n' "$FAN_APP" "$FAN_BIN_DIR"

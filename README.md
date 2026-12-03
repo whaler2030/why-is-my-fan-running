@@ -17,6 +17,14 @@
 
 角色动画映射 CPU 负载，**不读取硬件风扇 RPM，也不控制硬件风扇**。资源排行用于查看当前负载，并不证明风扇噪声的具体原因。
 
+## 下载安装（测试版）
+
+[下载 v0.2.1-beta.1 通用版 DMG](https://github.com/whaler2030/why-is-my-fan-running/releases/download/v0.2.1-beta.1/FanCompanion-0.2.1-beta.1-universal.dmg) · [所有发布版本](https://github.com/whaler2030/why-is-my-fan-running/releases) · [安装说明](docs/INSTALL.txt)
+
+适用于 macOS 13+，包内包含 Intel x86_64 与 M 系列 arm64。双击 DMG，将应用拖到 Applications，再从「应用程序」打开。无需安装 Xcode 或自行编译。
+
+**当前是未公证测试版**：只有本地 ad-hoc 签名，没有 Developer ID 签名及 Apple 公证，首次打开可能被系统拦截。请先阅读安装说明，自行确认来源后决定是否允许运行；无需关闭 Gatekeeper 或 SIP。Intel Mac 已做 GUI 实测，M 系列完成交叉编译，实机运行仍欢迎反馈。
+
 ## macOS 原生应用
 
 项目：[`fan-companion-macos`](fan-companion-macos/README.md)。
@@ -31,7 +39,14 @@ bash scripts/build-app.sh
 open build/奶油风扇精灵.app
 ```
 
-构建后可将 `.app` 拖到「应用程序」。脚本会检查四套素材，构建当前 Mac 架构，并做本地临时签名。目前验证过 Intel Mac 的本地构建；Apple Silicon、跨机器分发、Developer ID 签名及公证尚未完成验证。
+构建后可将 `.app` 拖到「应用程序」。脚本会检查四套素材，默认构建当前 Mac 架构并做本地临时签名。制作双架构应用与 DMG：
+
+```sh
+bash scripts/build-app.sh release universal
+bash scripts/package-dmg.sh v0.2.1-beta.1
+```
+
+安装包及 SHA-256 文件输出到 `fan-companion-macos/dist/`。如本机已配置 Developer ID，可通过 `FAN_SIGN_IDENTITY` 指定证书；公证仍需 Apple 开发者账户及独立公证步骤。此测试版未公证。
 
 支持真实 CPU / 内存监测、应用及辅助进程合并排行、悬停显示、点击固定、拖动移动、菜单栏入口，以及打开系统活动监视器。动画根据 CPU 负载变化；不读取或控制硬件风扇 RPM。
 

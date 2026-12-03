@@ -6,6 +6,8 @@
 
 构建完成的应用在 `build/奶油风扇精灵.app`，双击即可在本机运行。
 
+直接下载安装包：[Releases](https://github.com/whaler2030/why-is-my-fan-running/releases)。首次对外发布为未公证测试版；安装步骤、Intel / M 系列说明与首次打开提示见 [`../docs/INSTALL.txt`](../docs/INSTALL.txt)。
+
 - 悬停角色：查看整机 CPU、已用内存和占用前三名。
 - 点击角色或图钉：固定 / 取消固定资源面板。
 - 拖动角色：移动位置，退出后保留。
@@ -37,7 +39,9 @@ bash scripts/build-app.sh
 .build/release/FanMetricsProbe --pid <应用PID> --seconds 15
 ```
 
-`build-app.sh` 构建适用于当前机器架构的应用，使用本地临时签名。此构建用于本机运行；尚未进行 Developer ID 签名、公证或跨机器分发测试。
+`build-app.sh` 默认构建当前机器架构；`bash scripts/build-app.sh release universal` 分别编译 x86_64 / arm64 并合并为通用应用。最低目标为 macOS 13。默认使用本地临时签名；可通过 `FAN_SIGN_IDENTITY` 指定本机已有的 Developer ID 证书，启用 hardened runtime 和安全时间戳。
+
+`bash scripts/package-dmg.sh v0.2.1-beta.1` 生成只读压缩 DMG、Applications 拖放入口、安装说明和 SHA-256 校验文件。输出目录为 `dist/`。当前测试发布没有 Developer ID 签名或 Apple 公证。
 
 持续旋转由 Core Animation 合成，不按帧刷新 SwiftUI。图像在运行时解码为最多 512px 的缩略图；隐藏角色时停止旋转，系统减少动态效果设置也会停止旋转。休眠时停止采样，唤醒后重建基线。
 
