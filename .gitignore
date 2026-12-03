@@ -1,0 +1,30 @@
+**/node_modules/
+**/.build/
+**/build/
+**/dist/
+.DS_Store
+**/.DS_Store
+*.log
+*.xcuserstate
+**/xcuserdata/
+.tools/
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.mobileprovision
+
+# Local reference photos, live process data, captures and publication drafts.
+fan-companion-macos/design/
+fan-companion-macos/verification/
+fan-companion-macos/design-qa.md
+fan-companion/design/
+fan-companion/design-qa.md
+发布资料/
+
+# Public web source uses Phosphor components instead of copied Apple icons.
+fan-companion/public/assets/activity-monitor.png
+fan-companion/public/assets/finder.png
+fan-companion/public/assets/safari.png
+fan-companion/public/assets/xcode.png
