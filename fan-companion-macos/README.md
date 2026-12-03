@@ -1,4 +1,4 @@
-# 奶油风扇精灵 · macOS 原生版
+# 奶油风扇精灵v1.0beta
 
 可拖动的桌面风扇角色，悬停显示实时资源面板，点击固定面板。支持奶油、银蓝金属、像素打工仔和羊毛毡四套分层皮肤。
 
@@ -6,7 +6,7 @@
 
 构建完成的应用在 `build/奶油风扇精灵.app`，双击即可在本机运行。
 
-直接下载安装包：[Releases](https://github.com/whaler2030/why-is-my-fan-running/releases)。首次对外发布为未公证测试版；安装步骤、Intel / M 系列说明与首次打开提示见 [`../docs/INSTALL.txt`](../docs/INSTALL.txt)。
+直接下载安装包：[奶油风扇精灵v1.0beta](https://github.com/whaler2030/why-is-my-fan-running/releases/tag/v0.2.1-beta.1)。当前为未公证测试版；安装步骤、Intel / M 系列说明与首次打开提示见 [`../docs/INSTALL.txt`](../docs/INSTALL.txt)。
 
 - 悬停角色：查看整机 CPU、已用内存和占用前三名。
 - 点击角色或图钉：固定 / 取消固定资源面板。

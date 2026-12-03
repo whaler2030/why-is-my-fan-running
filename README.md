@@ -1,4 +1,4 @@
-# 风扇为什么转
+# 奶油风扇精灵v1.0beta
 
 让电脑的忙与闲，变成桌面上一只会转、会换表情的小风扇。
 
@@ -17,9 +17,9 @@
 
 角色动画映射 CPU 负载，**不读取硬件风扇 RPM，也不控制硬件风扇**。资源排行用于查看当前负载，并不证明风扇噪声的具体原因。
 
-## 下载安装（测试版）
+## 下载安装
 
-[下载 v0.2.1-beta.1 通用版 DMG](https://github.com/whaler2030/why-is-my-fan-running/releases/download/v0.2.1-beta.1/FanCompanion-0.2.1-beta.1-universal.dmg) · [所有发布版本](https://github.com/whaler2030/why-is-my-fan-running/releases) · [安装说明](docs/INSTALL.txt)
+[下载奶油风扇精灵v1.0beta（通用版 DMG）](https://github.com/whaler2030/why-is-my-fan-running/releases/download/v0.2.1-beta.1/FanCompanion-0.2.1-beta.1-universal.dmg) · [发布说明](https://github.com/whaler2030/why-is-my-fan-running/releases/tag/v0.2.1-beta.1) · [安装说明](docs/INSTALL.txt)
 
 适用于 macOS 13+，包内包含 Intel x86_64 与 M 系列 arm64。双击 DMG，将应用拖到 Applications，再从「应用程序」打开。无需安装 Xcode 或自行编译。
 
